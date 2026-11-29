@@ -1,0 +1,225 @@
+-- THE CHOSEN ONE | PREMIUM EXECUTOR GUI
+-- Standalone client-side interface
+
+if game:GetService("CoreGui"):FindFirstChild("ChosenOnePremium") then
+    game:GetService("CoreGui").ChosenOnePremium:Destroy()
+end
+
+local Players = game:GetService("Players")
+local CoreGui = game:GetService("CoreGui")
+local TweenService = game:GetService("TweenService")
+local UserInputService = game:GetService("UserInputService")
+
+local GUI = Instance.new("ScreenGui")
+GUI.Name = "ChosenOnePremium"
+GUI.ResetOnSpawn = false
+GUI.Parent = CoreGui
+
+local Purple = Color3.fromRGB(130, 65, 255)
+local Background = Color3.fromRGB(12, 12, 20)
+local Panel = Color3.fromRGB(22, 21, 34)
+local White = Color3.fromRGB(240, 235, 255)
+
+local Main = Instance.new("Frame")
+Main.Size = UDim2.fromOffset(650, 430)
+Main.Position = UDim2.new(.5, -325, .5, -215)
+Main.BackgroundColor3 = Background
+Main.BorderSizePixel = 0
+Main.Parent = GUI
+
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 14)
+
+local Stroke = Instance.new("UIStroke", Main)
+Stroke.Color = Purple
+Stroke.Thickness = 1.5
+
+-- Draggable window
+local dragging, dragStart, startPos
+
+Main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(
+            startPos.X.Scale, startPos.X.Offset + delta.X,
+            startPos.Y.Scale, startPos.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+-- Header
+local Header = Instance.new("Frame")
+Header.Size = UDim2.new(1, 0, 0, 65)
+Header.BackgroundColor3 = Panel
+Header.BorderSizePixel = 0
+Header.Parent = Main
+Instance.new("UICorner", Header).CornerRadius = UDim.new(0, 14)
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, -130, 0, 32)
+Title.Position = UDim2.fromOffset(18, 8)
+Title.BackgroundTransparency = 1
+Title.Text = "THE CHOSEN ONE"
+Title.TextColor3 = White
+Title.Font = Enum.Font.GothamBlack
+Title.TextSize = 21
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = Header
+
+local Subtitle = Instance.new("TextLabel")
+Subtitle.Position = UDim2.fromOffset(19, 38)
+Subtitle.Size = UDim2.new(1, -150, 0, 16)
+Subtitle.BackgroundTransparency = 1
+Subtitle.Text = "PREMIUM TESTING SUITE  •  V1.0"
+Subtitle.TextColor3 = Purple
+Subtitle.Font = Enum.Font.GothamBold
+Subtitle.TextSize = 10
+Subtitle.TextXAlignment = Enum.TextXAlignment.Left
+Subtitle.Parent = Header
+
+local function makeButton(parent, text, position, callback)
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.fromOffset(32, 30)
+    button.Position = position
+    button.BackgroundColor3 = Panel
+    button.Text = text
+    button.TextColor3 = White
+    button.Font = Enum.Font.GothamBold
+    button.TextSize = 16
+    button.Parent = parent
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0, 7)
+    button.MouseButton1Click:Connect(callback)
+    return button
+end
+
+-- Minimize and close
+local Mini = makeButton(Header, "—", UDim2.new(1, -85, 0, 17), function()
+    Main.Visible = false
+end)
+
+local Close = makeButton(Header, "×", UDim2.new(1, -45, 0, 17), function()
+    GUI:Destroy()
+end)
+
+-- Reopen button
+local Reopen = Instance.new("TextButton")
+Reopen.Size = UDim2.fromOffset(155, 42)
+Reopen.Position = UDim2.new(0, 20, .5, 0)
+Reopen.BackgroundColor3 = Purple
+Reopen.Text = "✦ OPEN MENU"
+Reopen.TextColor3 = White
+Reopen.Font = Enum.Font.GothamBold
+Reopen.TextSize = 13
+Reopen.Visible = false
+Reopen.Parent = GUI
+Instance.new("UICorner", Reopen).CornerRadius = UDim.new(0, 10)
+
+Mini.MouseButton1Click:Connect(function()
+    Main.Visible = false
+    Reopen.Visible = true
+end)
+
+Reopen.MouseButton1Click:Connect(function()
+    Main.Visible = true
+    Reopen.Visible = false
+end)
+
+-- Sidebar
+local Sidebar = Instance.new("Frame")
+Sidebar.Position = UDim2.fromOffset(0, 65)
+Sidebar.Size = UDim2.new(0, 155, 1, -65)
+Sidebar.BackgroundColor3 = Panel
+Sidebar.BorderSizePixel = 0
+Sidebar.Parent = Main
+
+local Modules = {
+    "SpyChat",
+    "AntiVisuals",
+    "AntiDrag",
+    "AntiVampire",
+    "AntiMapTide",
+    "AntiGlitch",
+    "AntiJail",
+    "AntiTeleport",
+    "AntiFreeze",
+    "AntiInvisible",
+    "AntiMorph",
+    "AntiSize",
+    "AntiNoclip"
+}
+
+local Content = Instance.new("ScrollingFrame")
+Content.Position = UDim2.fromOffset(170, 82)
+Content.Size = UDim2.new(1, -185, 1, -100)
+Content.BackgroundTransparency = 1
+Content.BorderSizePixel = 0
+Content.ScrollBarThickness = 3
+Content.ScrollBarImageColor3 = Purple
+Content.CanvasSize = UDim2.new(0, 0, 0, #Modules * 55)
+Content.Parent = Main
+
+local Layout = Instance.new("UIListLayout")
+Layout.Padding = UDim.new(0, 8)
+Layout.Parent = Content
+
+local states = {}
+
+for _, name in ipairs(Modules) do
+    states[name] = false
+
+    local Card = Instance.new("Frame")
+    Card.Size = UDim2.new(1, -8, 0, 45)
+    Card.BackgroundColor3 = Panel
+    Card.BorderSizePixel = 0
+    Card.Parent = Content
+    Instance.new("UICorner", Card).CornerRadius = UDim.new(0, 8)
+
+    local Label = Instance.new("TextLabel")
+    Label.Position = UDim2.fromOffset(12, 0)
+    Label.Size = UDim2.new(1, -100, 1, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = name
+    Label.TextColor3 = White
+    Label.TextSize = 13
+    Label.Font = Enum.Font.GothamSemibold
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Card
+
+    local Toggle = Instance.new("TextButton")
+    Toggle.Size = UDim2.fromOffset(55, 25)
+    Toggle.Position = UDim2.new(1, -65, .5, -12)
+    Toggle.BackgroundColor3 = Color3.fromRGB(55, 53, 67)
+    Toggle.Text = "OFF"
+    Toggle.TextColor3 = White
+    Toggle.Font = Enum.Font.GothamBold
+    Toggle.TextSize = 10
+    Toggle.Parent = Card
+    Instance.new("UICorner", Toggle).CornerRadius = UDim.new(0, 7)
+
+    Toggle.MouseButton1Click:Connect(function()
+        states[name] = not states[name]
+
+        local enabled = states[name]
+        Toggle.Text = enabled and "ON" or "OFF"
+
+        TweenService:Create(Toggle, TweenInfo.new(.2), {
+            BackgroundColor3 = enabled and Purple
+                or Color3.fromRGB(55, 53, 67)
+        }):Play()
+    end)
+end
+
+print("[THE CHOSEN ONE] Premium interface loaded.")
